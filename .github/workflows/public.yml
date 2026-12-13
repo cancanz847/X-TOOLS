@@ -22,11 +22,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-          build-root-directory: X-TOOLS
 
       - name: Build APK
         working-directory: X-TOOLS
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+
+      - name: Tampilkan error
+        if: failure()
+        working-directory: X-TOOLS
+        run: grep -E "^e: |went wrong|error:|FAILED" -A4 build.log | head -80
 
       - uses: actions/upload-artifact@v4
         with:
